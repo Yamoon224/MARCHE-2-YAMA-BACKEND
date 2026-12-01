@@ -15,5 +15,7 @@ final readonly class PayableOrder
         public bool $acceptsPayment,
         /** Montant réel après préparation (pesée, ruptures) ; égal au total tant que non préparée. */
         public int $finalTotalMinor = 0,
+        /** Identifiant public (UUID) : celui des adresses de la vitrine (/orders/{uuid}). */
+        public ?string $publicId = null,
     ) {}
 }

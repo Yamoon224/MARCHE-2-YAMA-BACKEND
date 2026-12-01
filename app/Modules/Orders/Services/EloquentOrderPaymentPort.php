@@ -31,6 +31,7 @@ final class EloquentOrderPaymentPort implements OrderPaymentPort
             status: $order->status->value,
             acceptsPayment: in_array($order->status, [OrderStatus::AwaitingPayment, OrderStatus::PaymentFailed], true),
             finalTotalMinor: $order->final_total_minor ?? $order->total_minor,
+            publicId: $order->uuid,
         );
     }
 

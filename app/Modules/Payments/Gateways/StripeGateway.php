@@ -53,8 +53,9 @@ final class StripeGateway implements PaymentGateway
 
     public function charge(string $reference, int $amountMinor, string $currency, PaymentMethod $method, array $context = []): GatewayCharge
     {
-        $orderId = $context['order_id'] ?? null;
-        $back = $this->returnUrl.($orderId !== null ? "/commandes/{$orderId}" : '/commandes');
+        // La vitrine expose les commandes sous /orders/{uuid} (jamais l'identifiant interne).
+        $publicId = $context['order_public_id'] ?? null;
+        $back = $this->returnUrl.($publicId !== null ? "/orders/{$publicId}" : '/orders');
 
         $session = $this->post('/v1/checkout/sessions', [
             'mode' => 'payment',

@@ -62,7 +62,7 @@ final class InitiatePaymentAction
         }
 
         $gateway = $this->gateways->default();
-        $charge = $gateway->charge($reference, $order->totalMinor, $order->currency, $method, ['order_id' => $orderId]);
+        $charge = $gateway->charge($reference, $order->totalMinor, $order->currency, $method, ['order_id' => $orderId, 'order_public_id' => $order->publicId]);
 
         return Payment::create([
             'reference' => $reference, 'order_id' => $orderId, 'provider' => $gateway->name(),

@@ -41,7 +41,7 @@ beforeEach(function () {
 it('creates a hosted Checkout session with a server-fixed amount and idempotency', function () {
     Http::fake(['api.stripe.com/v1/checkout/sessions' => Http::response(['id' => 'cs_test_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_1'])]);
 
-    $charge = stripe()->charge('PAY-ABC', 5000, 'EUR', PaymentMethod::Card, ['order_id' => 42]);
+    $charge = stripe()->charge('PAY-ABC', 5000, 'EUR', PaymentMethod::Card, ['order_id' => 42, 'order_public_id' => 'f67f60cf-c3e7-43cf-828b-afef00dbf3ad']);
 
     expect($charge->providerReference)->toBe('cs_test_1')->and($charge->actionUrl)->toBe('https://checkout.stripe.com/c/pay/cs_test_1');
 
@@ -55,8 +55,8 @@ it('creates a hosted Checkout session with a server-fixed amount and idempotency
             && $form['line_items'][0]['price_data']['currency'] === 'eur'
             && $form['allowed_payment_method_types'][0] === 'card'
             && $form['client_reference_id'] === 'PAY-ABC'
-            && $form['success_url'] === 'https://shop.example.test/commandes/42?paiement=card'
-            && $form['cancel_url'] === 'https://shop.example.test/commandes/42?paiement=annule';
+            && $form['success_url'] === 'https://shop.example.test/orders/f67f60cf-c3e7-43cf-828b-afef00dbf3ad?paiement=card'
+            && $form['cancel_url'] === 'https://shop.example.test/orders/f67f60cf-c3e7-43cf-828b-afef00dbf3ad?paiement=annule';
     });
 });
 
