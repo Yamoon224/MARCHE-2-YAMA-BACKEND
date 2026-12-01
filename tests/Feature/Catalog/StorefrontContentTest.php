@@ -58,3 +58,15 @@ it('lists recipes with their ingredients and an indicative total', function () {
         ->assertJsonCount(2, 'data.0.items')
         ->assertJsonPath('data.0.total_minor', 450 + 1000);
 });
+
+it('includes sub-category products when filtering by a parent aisle', function () {
+    $parent = Category::factory()->create(['slug' => 'epicerie']);
+    $child = Category::factory()->create(['slug' => 'cereales', 'parent_id' => $parent->id]);
+    Product::factory()->create(['name' => 'Mil', 'category_id' => $child->id]);
+    Product::factory()->create(['name' => 'Sel', 'category_id' => $parent->id]);
+    Product::factory()->create(['name' => 'Savon']);
+
+    $this->getJson('/api/v1/products?category=epicerie')->assertJsonCount(2, 'data');
+    $this->getJson('/api/v1/products?category=cereales')->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Mil');
+    $this->getJson('/api/v1/categories')->assertJsonPath('data.1.parent_id', $parent->id);
+});

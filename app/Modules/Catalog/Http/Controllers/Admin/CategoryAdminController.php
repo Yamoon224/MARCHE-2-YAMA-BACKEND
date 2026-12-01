@@ -62,6 +62,7 @@ class CategoryAdminController
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('categories', 'slug')->ignore($category?->id)],
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id', Rule::notIn([$category?->id])],
             'icon' => ['nullable', 'string', 'max:16'],
             'image_url' => ['nullable', 'url', 'max:500'],
             'position' => ['integer', 'min:0'],

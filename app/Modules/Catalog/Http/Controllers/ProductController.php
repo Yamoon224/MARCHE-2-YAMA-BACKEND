@@ -37,7 +37,7 @@ class ProductController
             ->where('is_active', true)
             ->when($request->integer('category_id'), fn ($q, $id) => $q->where('category_id', $id))
             ->when($request->string('q')->toString(), fn ($q, $term) => $q->where('name', 'like', '%'.$term.'%'))
-            ->when($request->string('category')->toString(), fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
+            ->when($request->string('category')->toString(), fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)->orWhereHas('parent', fn ($p) => $p->where('slug', $slug))))
             ->when($request->boolean('featured'), fn ($q) => $q->where('is_featured', true))
             ->when($request->boolean('promo'), fn ($q) => $q->whereNotNull('compare_at_price_minor')->whereColumn('compare_at_price_minor', '>', 'price_minor'))
             ->orderBy('name')
