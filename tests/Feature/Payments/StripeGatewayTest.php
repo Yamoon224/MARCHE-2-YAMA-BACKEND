@@ -53,7 +53,7 @@ it('creates a hosted Checkout session with a server-fixed amount and idempotency
             && $form['mode'] === 'payment'
             && $form['line_items'][0]['price_data']['unit_amount'] === '5000'
             && $form['line_items'][0]['price_data']['currency'] === 'eur'
-            && $form['payment_method_types'][0] === 'card'
+            && $form['allowed_payment_method_types'][0] === 'card'
             && $form['client_reference_id'] === 'PAY-ABC'
             && $form['success_url'] === 'https://shop.example.test/commandes/42?paiement=card'
             && $form['cancel_url'] === 'https://shop.example.test/commandes/42?paiement=annule';

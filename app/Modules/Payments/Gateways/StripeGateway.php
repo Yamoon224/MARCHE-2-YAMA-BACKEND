@@ -58,7 +58,7 @@ final class StripeGateway implements PaymentGateway
 
         $session = $this->post('/v1/checkout/sessions', [
             'mode' => 'payment',
-            'payment_method_types' => ['card'],
+            'allowed_payment_method_types' => ['card'],
             'line_items' => [[
                 'quantity' => 1,
                 'price_data' => [
