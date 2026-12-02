@@ -7,6 +7,7 @@ namespace App\Modules\Catalog\Http\Controllers\Admin;
 use App\Modules\Catalog\Enums\SaleUnit;
 use App\Modules\Catalog\Http\Requests\StoreProductRequest;
 use App\Modules\Catalog\Http\Resources\ProductResource;
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductImage;
 use App\Modules\Catalog\Services\CatalogPurger;
@@ -42,7 +43,7 @@ class ProductAdminController
                 ->with('images')
                 ->when($request->input('trashed') === 'with', fn ($q) => $q->withTrashed())
                 ->when($request->input('trashed') === 'only', fn ($q) => $q->onlyTrashed())
-                ->when($request->integer('category_id'), fn ($q, $id) => $q->where('category_id', $id))
+                ->when($request->integer('category_id'), fn ($q, $id) => $q->whereIn('category_id', Category::query()->where('id', $id)->orWhere('parent_id', $id)->pluck('id')))
                 ->when($request->string('q')->toString(), fn ($q, $term) => $q->where(fn ($w) => $w->where('name', 'like', '%'.$term.'%')->orWhere('sku', 'like', '%'.$term.'%')))
                 ->orderBy('name')
                 ->paginate(min(max($request->integer('per_page', 30), 1), 200)),

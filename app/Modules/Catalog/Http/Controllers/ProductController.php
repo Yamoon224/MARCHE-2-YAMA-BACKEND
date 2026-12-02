@@ -6,6 +6,7 @@ namespace App\Modules\Catalog\Http\Controllers;
 
 use App\Modules\Catalog\Http\Requests\StoreProductRequest;
 use App\Modules\Catalog\Http\Resources\ProductResource;
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Services\ProductImageService;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +36,7 @@ class ProductController
         $products = Product::query()
             ->with('images')
             ->where('is_active', true)
-            ->when($request->integer('category_id'), fn ($q, $id) => $q->where('category_id', $id))
+            ->when($request->integer('category_id'), fn ($q, $id) => $q->whereIn('category_id', Category::query()->where('id', $id)->orWhere('parent_id', $id)->pluck('id')))
             ->when($request->string('q')->toString(), fn ($q, $term) => $q->where('name', 'like', '%'.$term.'%'))
             ->when($request->string('category')->toString(), fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)->orWhereHas('parent', fn ($p) => $p->where('slug', $slug))))
             ->when($request->boolean('featured'), fn ($q) => $q->where('is_featured', true))

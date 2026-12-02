@@ -9,6 +9,7 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'CategoryInput', required: ['name', 'slug'], properties: [
     new OA\Property(property: 'name', type: 'string'),
     new OA\Property(property: 'slug', type: 'string'),
+    new OA\Property(property: 'parent_id', type: 'integer', nullable: true, description: 'Rayon parent ; null pour un grand rayon'),
     new OA\Property(property: 'icon', type: 'string', nullable: true),
     new OA\Property(property: 'image_url', type: 'string', nullable: true),
     new OA\Property(property: 'position', type: 'integer'),
