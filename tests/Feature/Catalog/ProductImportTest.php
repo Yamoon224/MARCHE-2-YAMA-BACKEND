@@ -20,7 +20,7 @@ it('creates products, categories and images from normalized rows', function () {
     $this->actingAs(importer(), 'sanctum');
 
     $report = $this->postJson('/api/v1/catalog/products/import', ['rows' => [
-        ['row' => 2, 'name' => 'Riz long parfumé – Tersol – 1kg', 'external_id' => 'a2a29c48-364a', 'price_minor' => 290, 'category' => 'Féculents', 'images' => ['https://images.example.com/a.jpg']],
+        ['row' => 2, 'name' => 'Riz long parfumé - Tersol - 1kg', 'external_id' => 'a2a29c48-364a', 'price_minor' => 290, 'category' => 'Féculents', 'images' => ['https://images.example.com/a.jpg']],
         ['row' => 3, 'name' => 'Adja bouillon', 'sku' => 'ADJA', 'price_minor' => 270, 'category' => 'Épicerie', 'compare_at_price_minor' => 300],
         ['row' => 4, 'name' => 'Ail Rose', 'category' => 'Féculents', 'is_weight_variable' => true, 'sale_unit' => 'kg'],
     ]])->assertOk()->json('data');
