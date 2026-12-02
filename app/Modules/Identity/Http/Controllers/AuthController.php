@@ -149,9 +149,9 @@ class AuthController
         $email = $request->string('email')->toString();
         $user = User::where('email', $email)->first();
 
-        // Rien n'est envoyé pour un compte inconnu, client ou invité (le backoffice leur est fermé),
-        // et rien dans la réponse ne permet de le savoir.
-        if ($user !== null && ! $user->is_guest && $user->role !== Role::Customer) {
+        // Rien n'est envoyé pour un compte inconnu ou invité, et rien dans la réponse ne permet de le savoir.
+        // Le lien ouvre le backoffice pour le personnel, la vitrine pour un client.
+        if ($user !== null && ! $user->is_guest) {
             Password::broker()->sendResetLink(['email' => $email]);
         }
 

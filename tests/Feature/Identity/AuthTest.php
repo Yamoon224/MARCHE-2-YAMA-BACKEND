@@ -55,16 +55,23 @@ describe('forgotten password', function () {
         });
     });
 
-    it('answers the same and sends nothing for an unknown address or a customer', function () {
+    it('sends a customer a link pointing at the storefront', function () {
         Notification::fake();
         $customer = User::factory()->create(['email' => 'client@yama.test']);
+
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'client@yama.test'])->assertOk();
+
+        Notification::assertSentTo($customer, ResetPasswordNotification::class, fn ($n) => str_starts_with($n->url($customer), rtrim(config('app.store_url'), '/').'/reset-password?token='));
+    });
+
+    it('answers the same for an unknown address', function () {
+        Notification::fake();
+        User::factory()->create(['email' => 'client@yama.test']);
 
         $unknown = $this->postJson('/api/v1/auth/forgot-password', ['email' => 'nobody@yama.test']);
         $known = $this->postJson('/api/v1/auth/forgot-password', ['email' => 'client@yama.test']);
 
-        $unknown->assertOk();
         expect($known->json())->toBe($unknown->json());
-        Notification::assertNothingSent();
     });
 
     it('requires a valid e-mail address', function () {
