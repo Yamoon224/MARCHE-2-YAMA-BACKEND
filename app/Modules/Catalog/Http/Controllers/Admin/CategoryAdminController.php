@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
 
@@ -47,11 +48,15 @@ class CategoryAdminController
         responses: [new OA\Response(response: 204, description: 'Supprimé'), new OA\Response(response: 422, description: 'Le rayon contient encore des produits')])]
     public function destroy(Category $category): JsonResponse
     {
-        if ($category->products()->withTrashed()->exists()) {
+        if ($category->products()->exists()) {
             return response()->json(['message' => 'Ce rayon contient encore des produits : déplacez-les ou désactivez le rayon.'], 422);
         }
 
-        $category->delete();
+        // Les produits en corbeille sont déjà supprimés : on les purge pour lever la clé étrangère.
+        DB::transaction(function () use ($category): void {
+            $category->products()->onlyTrashed()->forceDelete();
+            $category->delete();
+        });
 
         return response()->json(null, 204);
     }
