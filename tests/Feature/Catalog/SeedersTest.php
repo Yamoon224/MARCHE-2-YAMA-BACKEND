@@ -64,5 +64,5 @@ it('leaves an existing catalog untouched: no demo product, no slug or SKU confli
 
     $this->seed(DatabaseSeeder::class);
 
-    expect(Product::count())->toBe(1)->and(Recipe::count())->toBe(0)->and(Banner::count())->toBe(3);
+    expect(Product::count())->toBe(1)->and(Recipe::count())->toBe(0)->and(Banner::count())->toBe(3)->and(Category::count())->toBe(1);
 });

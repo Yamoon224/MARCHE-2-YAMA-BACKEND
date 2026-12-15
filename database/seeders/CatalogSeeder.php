@@ -20,8 +20,12 @@ class CatalogSeeder extends Seeder
 {
     public function run(): void
     {
+        // Rayons, produits et recettes de démonstration : uniquement sur un catalogue vide (corbeille comprise).
+        // Sur un catalogue existant, ils ne sont jamais recréés (un rayon supprimé au backoffice ne revient pas).
+        $seedDemoProducts = ! Product::withTrashed()->exists();
+
         $categories = [];
-        foreach ([
+        foreach (! $seedDemoProducts ? [] : [
             ['fruits-legumes', 'Fruits et légumes', '🥬'],
             ['boucherie-poissonnerie', 'Boucherie et poissonnerie', '🥩'],
             ['frais-laitiers', 'Frais et laitiers', '🧀'],
@@ -41,7 +45,7 @@ class CatalogSeeder extends Seeder
             'fruits-legumes' => ['Du frais, tous les jours', 'Fruits et légumes de saison.'],
             'epicerie' => ['Notre épicerie', 'Les indispensables du placard.'],
         ] as $slug => [$homeTitle, $homeSubtitle]) {
-            if ($categories[$slug]->wasRecentlyCreated) {
+            if (isset($categories[$slug]) && $categories[$slug]->wasRecentlyCreated) {
                 $categories[$slug]->update(['show_on_home' => true, 'home_title' => $homeTitle, 'home_subtitle' => $homeSubtitle]);
             }
         }
@@ -62,9 +66,6 @@ class CatalogSeeder extends Seeder
             ['epicerie', 'EP-004', 'Concentré de tomate', 'concentre-de-tomate', SaleUnit::Piece, 350, null, false, false],
             ['boissons', 'BO-001', 'Eau minérale 1,5 L', 'eau-minerale-1-5l', SaleUnit::Piece, 400, null, false, true],
         ];
-
-        // Produits de démonstration : uniquement sur un catalogue vide (corbeille comprise).
-        $seedDemoProducts = ! Product::withTrashed()->exists();
 
         $products = [];
         foreach ($seedDemoProducts ? $items : [] as [$category, $sku, $name, $slug, $unit, $price, $oldPrice, $perishable, $featured]) {
