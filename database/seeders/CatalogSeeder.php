@@ -73,11 +73,15 @@ class CatalogSeeder extends Seeder
         $this->seedLargeCatalog($categories, array_column($items, 3));
 
         foreach ([
-            ['Les meilleurs produits, aux meilleurs prix', 'Vos courses livrées à Paris et en Île-de-France, ou à retirer en magasin.', 'Acheter maintenant', '/aisles'],
-            ['Du frais, tous les jours', 'Fruits, légumes, viandes et poissons suivis par lot et date limite.', 'Voir les rayons', '/aisles/fruits-legumes'],
-            ['Cuisinez comme chez nous', 'Tous les ingrédients d\'un plat, en un clic.', 'Découvrir les recettes', '/#combos'],
-        ] as $position => [$title, $text, $label, $url]) {
-            Banner::firstOrCreate(['title' => $title], ['eyebrow' => 'Authentique & savoureux', 'text' => $text, 'cta_label' => $label, 'cta_url' => $url, 'position' => $position]);
+            ['Les meilleurs produits, aux meilleurs prix', 'Vos courses livrées à Paris et en Île-de-France, ou à retirer en magasin.', 'Acheter maintenant', '/aisles', '/banners/epicerie.webp'],
+            ['Du frais, tous les jours', 'Fruits, légumes, viandes et poissons suivis par lot et date limite.', 'Voir les rayons', '/aisles/fruits-legumes', '/banners/fruits-legumes.webp'],
+            ['Cuisinez comme chez nous', 'Tous les ingrédients d\'un plat, en un clic.', 'Découvrir les recettes', '/#combos', '/banners/cuisinez.webp'],
+        ] as $position => [$title, $text, $label, $url, $image]) {
+            $banner = Banner::firstOrCreate(['title' => $title], ['eyebrow' => 'Authentique & savoureux', 'text' => $text, 'cta_label' => $label, 'cta_url' => $url, 'position' => $position]);
+            // Image fournie par la vitrine (public/banners) ; une image choisie dans le backoffice n'est jamais écrasée.
+            if (! $banner->image_url) {
+                $banner->update(['image_url' => $image]);
+            }
         }
 
         // [slug, nom, icône, [sku => quantité en unité de base (pièces, g ou ml)]]
