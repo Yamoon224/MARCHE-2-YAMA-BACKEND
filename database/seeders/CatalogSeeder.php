@@ -12,7 +12,9 @@ use Illuminate\Support\Str;
 
 /**
  * Données préliminaires de la vitrine : rayons, produits, bannières, recettes. Sûr en production : ne crée que ce qui
- * manque (firstOrCreate), donc rejouer le seeder n'écrase jamais ce que le backoffice a modifié.
+ * manque, donc rejouer le seeder n'écrase jamais ce que le backoffice a modifié. Les produits et recettes de démonstration
+ * ne sont créés que si le catalogue est vide : un catalogue déjà rempli (import, saisie) n'est jamais pollué ni en conflit
+ * (SKU ou adresse déjà pris).
  */
 class CatalogSeeder extends Seeder
 {
@@ -61,8 +63,11 @@ class CatalogSeeder extends Seeder
             ['boissons', 'BO-001', 'Eau minérale 1,5 L', 'eau-minerale-1-5l', SaleUnit::Piece, 400, null, false, true],
         ];
 
+        // Produits de démonstration : uniquement sur un catalogue vide (corbeille comprise).
+        $seedDemoProducts = ! Product::withTrashed()->exists();
+
         $products = [];
-        foreach ($items as [$category, $sku, $name, $slug, $unit, $price, $oldPrice, $perishable, $featured]) {
+        foreach ($seedDemoProducts ? $items : [] as [$category, $sku, $name, $slug, $unit, $price, $oldPrice, $perishable, $featured]) {
             $products[$sku] = Product::firstOrCreate(['sku' => $sku], [
                 'category_id' => $categories[$category]->id, 'name' => $name, 'slug' => $slug, 'sale_unit' => $unit,
                 'is_weight_variable' => $unit === SaleUnit::Kilogram, 'price_minor' => self::cents($price),
@@ -70,7 +75,9 @@ class CatalogSeeder extends Seeder
             ]);
         }
 
-        $this->seedLargeCatalog($categories, array_column($items, 3));
+        if ($seedDemoProducts) {
+            $this->seedLargeCatalog($categories, array_column($items, 3));
+        }
 
         foreach ([
             ['Les meilleurs produits, aux meilleurs prix', 'Vos courses livrées à Paris et en Île-de-France, ou à retirer en magasin.', 'Acheter maintenant', '/aisles', '/banners/epicerie.webp'],
@@ -90,6 +97,11 @@ class CatalogSeeder extends Seeder
             ['alloco-poisson-braise', 'Alloco et poisson braisé', '🍌', ['FL-002' => 1000, 'BP-002' => 800, 'FL-003' => 300, 'EP-002' => 1]],
             ['attieke-poisson', 'Attiéké et poisson', '🥣', ['EP-003' => 2, 'BP-002' => 800, 'FL-001' => 400, 'FL-003' => 300]],
         ] as $position => [$slug, $name, $icon, $ingredients]) {
+            // Les recettes de démonstration s'appuient sur les produits de démonstration.
+            if (! $seedDemoProducts) {
+                break;
+            }
+
             $recipe = Recipe::firstOrCreate(['slug' => $slug], ['name' => $name, 'icon' => $icon, 'position' => $position]);
             foreach ($ingredients as $sku => $quantity) {
                 $recipe->items()->firstOrCreate(['product_id' => $products[$sku]->id], ['quantity' => $quantity]);

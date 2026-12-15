@@ -57,3 +57,12 @@ it('creates the production admin from the environment, with a long enough passwo
     putenv('ADMIN_EMAIL');
     putenv('ADMIN_PASSWORD');
 });
+
+it('leaves an existing catalog untouched: no demo product, no slug or SKU conflict', function () {
+    $category = Category::factory()->create(['slug' => 'fruits-legumes']);
+    Product::factory()->create(['category_id' => $category->id, 'sku' => 'IMPORT-1', 'name' => 'Banane plantain', 'slug' => 'banane-plantain']);
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Product::count())->toBe(1)->and(Recipe::count())->toBe(0)->and(Banner::count())->toBe(3);
+});
