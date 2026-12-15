@@ -554,6 +554,163 @@
                 ]
             }
         },
+        "/api/v1/catalog/countries": {
+            "get": {
+                "tags": [
+                    "Catalogue (gestion)"
+                ],
+                "summary": "Tous les pays (actifs ou non)",
+                "operationId": "d479dd7ea622b9dfa71434a180c5acc9",
+                "responses": {
+                    "200": {
+                        "description": "Pays",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Country"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Catalogue (gestion)"
+                ],
+                "summary": "Créer un pays",
+                "operationId": "49b5d260393b7c692eb4ed009b3054b3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CountryInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pays créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Country"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/catalog/countries/{country}": {
+            "put": {
+                "tags": [
+                    "Catalogue (gestion)"
+                ],
+                "summary": "Modifier un pays",
+                "operationId": "b8060a3fd7439ef6761ff73e337f89bb",
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CountryInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pays modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Country"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Catalogue (gestion)"
+                ],
+                "summary": "Supprimer un pays (les produits restent, sans pays)",
+                "operationId": "9baa739802223213e05bc60b43d8a90d",
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/v1/catalog/media": {
             "post": {
                 "tags": [
@@ -1498,6 +1655,35 @@
                 }
             }
         },
+        "/api/v1/countries": {
+            "get": {
+                "tags": [
+                    "Catalogue"
+                ],
+                "summary": "Pays actifs ayant au moins un produit en vente (spécialités par pays)",
+                "operationId": "56cd7066f21f2a4eb8fc40fa348db926",
+                "responses": {
+                    "200": {
+                        "description": "Pays",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Country"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/products": {
             "get": {
                 "tags": [
@@ -1552,6 +1738,14 @@
                         "description": "1 à 50 (20 par défaut)",
                         "schema": {
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "description": "Slug du pays (spécialités par pays)",
+                        "schema": {
+                            "type": "string"
                         }
                     },
                     {
@@ -6767,6 +6961,10 @@
                     "slug": {
                         "type": "string"
                     },
+                    "country_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
                     "variant_group": {
                         "type": "string",
                         "nullable": true
@@ -7077,6 +7275,89 @@
                 },
                 "type": "object"
             },
+            "Country": {
+                "required": [
+                    "id",
+                    "slug",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "flag_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "eyebrow": {
+                        "description": "Accroche courte (ex. Akwaba !)",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "subtitle": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "products_count": {
+                        "description": "Produits en vente de ce pays",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "CountryInput": {
+                "required": [
+                    "slug",
+                    "name"
+                ],
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "flag_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "eyebrow": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "subtitle": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
             "Product": {
                 "required": [
                     "id",
@@ -7108,6 +7389,11 @@
                     },
                     "description": {
                         "type": "string",
+                        "nullable": true
+                    },
+                    "country_id": {
+                        "description": "Pays d'origine ou de spécialité",
+                        "type": "integer",
                         "nullable": true
                     },
                     "variant_group": {

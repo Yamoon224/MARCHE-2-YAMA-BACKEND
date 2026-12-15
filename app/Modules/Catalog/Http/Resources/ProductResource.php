@@ -18,6 +18,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'name', type: 'string'),
     new OA\Property(property: 'slug', type: 'string'),
     new OA\Property(property: 'description', type: 'string', nullable: true),
+    new OA\Property(property: 'country_id', type: 'integer', nullable: true, description: 'Pays d\'origine ou de spécialité'),
     new OA\Property(property: 'variant_group', type: 'string', nullable: true, description: 'Clé commune aux formats du même article'),
     new OA\Property(property: 'variant_label', type: 'string', nullable: true, description: 'Nom du format, ex. Gros 500g pour 2 personnes'),
     new OA\Property(property: 'variants', type: 'array', description: 'Formats disponibles (fiche produit uniquement), cette fiche comprise', items: new OA\Items(ref: '#/components/schemas/ProductVariant')),
@@ -73,6 +74,7 @@ class ProductResource extends JsonResource
             'name' => $this->resource->name,
             'slug' => $this->resource->slug,
             'description' => $this->resource->description,
+            'country_id' => $this->resource->country_id,
             'variant_group' => $this->resource->variant_group,
             'variant_label' => $this->resource->variant_label,
             'variants' => $this->when($this->resource->relationLoaded('variants'), fn () => $this->resource->variants->map(fn (Product $v) => [

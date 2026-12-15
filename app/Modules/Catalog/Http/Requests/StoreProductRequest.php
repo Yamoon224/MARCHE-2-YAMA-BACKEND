@@ -19,6 +19,7 @@ class StoreProductRequest extends FormRequest
             'barcode' => ['nullable', 'string', 'max:20'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:products,slug'],
+            'country_id' => ['nullable', 'integer', 'exists:countries,id'],
             'variant_group' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'variant_label' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string'],

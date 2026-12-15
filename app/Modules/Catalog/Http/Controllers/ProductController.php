@@ -27,6 +27,7 @@ class ProductController
             new OA\Parameter(name: 'promo', in: 'query', description: 'Produits en promotion uniquement', schema: new OA\Schema(type: 'boolean')),
             new OA\Parameter(name: 'page', in: 'query', description: 'Numéro de page (à partir de 1)', schema: new OA\Schema(type: 'integer', minimum: 1)),
             new OA\Parameter(name: 'per_page', in: 'query', description: '1 à 50 (20 par défaut)', schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'country', in: 'query', description: 'Slug du pays (spécialités par pays)', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'q', in: 'query', description: 'Recherche par nom', schema: new OA\Schema(type: 'string')),
         ],
         responses: [new OA\Response(response: 200, description: 'Produits paginés', content: new OA\JsonContent(ref: '#/components/schemas/ProductPage'))],
@@ -41,6 +42,7 @@ class ProductController
             ->when($request->integer('category_id'), fn ($q, $id) => $q->whereIn('category_id', Category::query()->where('id', $id)->orWhere('parent_id', $id)->pluck('id')))
             ->when($request->string('q')->toString(), fn ($q, $term) => $q->where('name', 'like', '%'.$term.'%'))
             ->when($request->string('category')->toString(), fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)->orWhereHas('parent', fn ($p) => $p->where('slug', $slug))))
+            ->when($request->string('country')->toString(), fn ($q, $slug) => $q->whereHas('country', fn ($c) => $c->where('slug', $slug)->where('is_active', true)))
             ->when($request->boolean('featured'), fn ($q) => $q->where('is_featured', true))
             ->when($request->boolean('promo'), fn ($q) => $q->whereNotNull('compare_at_price_minor')->whereColumn('compare_at_price_minor', '>', 'price_minor'))
             ->orderBy('name')

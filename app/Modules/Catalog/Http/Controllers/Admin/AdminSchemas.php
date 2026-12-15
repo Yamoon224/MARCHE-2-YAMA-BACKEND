@@ -48,6 +48,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'category_id', type: 'integer'),
     new OA\Property(property: 'name', type: 'string'),
     new OA\Property(property: 'slug', type: 'string'),
+    new OA\Property(property: 'country_id', type: 'integer', nullable: true),
     new OA\Property(property: 'variant_group', type: 'string', nullable: true),
     new OA\Property(property: 'variant_label', type: 'string', nullable: true),
     new OA\Property(property: 'description', type: 'string', nullable: true),

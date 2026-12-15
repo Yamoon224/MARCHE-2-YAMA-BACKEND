@@ -21,7 +21,7 @@ class Product extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'category_id', 'sku', 'barcode', 'name', 'slug', 'variant_group', 'variant_label', 'description', 'image_url', 'sale_unit',
+        'category_id', 'country_id', 'sku', 'barcode', 'name', 'slug', 'variant_group', 'variant_label', 'description', 'image_url', 'sale_unit',
         'is_weight_variable', 'price_minor', 'compare_at_price_minor', 'vat_rate_bp', 'perishable', 'track_stock', 'is_featured', 'is_active',
     ];
 
@@ -49,6 +49,12 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /** @return BelongsTo<Country, $this> */
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
     }
 
     /** @return HasMany<ProductImage, $this> */
