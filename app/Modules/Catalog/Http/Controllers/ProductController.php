@@ -36,6 +36,8 @@ class ProductController
         $products = Product::query()
             ->with('images')
             ->where('is_active', true)
+            // Un produit sans prix n'est pas vendable : il reste invisible tant qu'aucun prix n'est saisi.
+            ->where('price_minor', '>', 0)
             ->when($request->integer('category_id'), fn ($q, $id) => $q->whereIn('category_id', Category::query()->where('id', $id)->orWhere('parent_id', $id)->pluck('id')))
             ->when($request->string('q')->toString(), fn ($q, $term) => $q->where('name', 'like', '%'.$term.'%'))
             ->when($request->string('category')->toString(), fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)->orWhereHas('parent', fn ($p) => $p->where('slug', $slug))))
@@ -56,7 +58,7 @@ class ProductController
     )]
     public function show(string $slug): ProductResource
     {
-        return new ProductResource(Product::with('images')->where('slug', $slug)->where('is_active', true)->firstOrFail());
+        return new ProductResource(Product::with('images')->where('slug', $slug)->where('is_active', true)->where('price_minor', '>', 0)->firstOrFail());
     }
 
     #[OA\Post(
