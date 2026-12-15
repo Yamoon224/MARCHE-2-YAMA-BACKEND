@@ -118,6 +118,8 @@ class ProductAdminController
             'barcode' => ['nullable', 'string', 'max:20'],
             'name' => ['sometimes', 'string', 'max:255'],
             'slug' => ['sometimes', 'string', 'max:255', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('products', 'slug')->ignore($product->id)],
+            'variant_group' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'variant_label' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string'],
             'sale_unit' => ['sometimes', Rule::enum(SaleUnit::class)],
             'is_weight_variable' => ['boolean'],

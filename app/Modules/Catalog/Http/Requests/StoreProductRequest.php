@@ -19,6 +19,8 @@ class StoreProductRequest extends FormRequest
             'barcode' => ['nullable', 'string', 'max:20'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:products,slug'],
+            'variant_group' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'variant_label' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string'],
             'sale_unit' => ['required', Rule::enum(SaleUnit::class)],
             'is_weight_variable' => ['boolean'],

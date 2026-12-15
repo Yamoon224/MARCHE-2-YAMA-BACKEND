@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{slug}', [ProductController::class, 'show']);
+Route::get('products/{slug}/related', [ProductController::class, 'related']);
 Route::post('products', [ProductController::class, 'store'])->middleware(['auth:sanctum', 'permission:catalog.manage']);
 Route::get('categories', [CategoryController::class, 'index']);
 Route::get('banners', [BannerController::class, 'index']);

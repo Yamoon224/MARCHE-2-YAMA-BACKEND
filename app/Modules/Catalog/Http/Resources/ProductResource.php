@@ -18,6 +18,9 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'name', type: 'string'),
     new OA\Property(property: 'slug', type: 'string'),
     new OA\Property(property: 'description', type: 'string', nullable: true),
+    new OA\Property(property: 'variant_group', type: 'string', nullable: true, description: 'Clé commune aux formats du même article'),
+    new OA\Property(property: 'variant_label', type: 'string', nullable: true, description: 'Nom du format, ex. Gros 500g pour 2 personnes'),
+    new OA\Property(property: 'variants', type: 'array', description: 'Formats disponibles (fiche produit uniquement), cette fiche comprise', items: new OA\Items(ref: '#/components/schemas/ProductVariant')),
     new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'l']),
     new OA\Property(property: 'is_weight_variable', type: 'boolean'),
     new OA\Property(property: 'price_minor', type: 'integer', description: 'Prix en centimes (EUR)'),
@@ -31,6 +34,12 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'track_stock', type: 'boolean', description: 'Faux : le produit se commande sans gestion de stock'),
     new OA\Property(property: 'is_active', type: 'boolean'),
     new OA\Property(property: 'deleted_at', type: 'string', nullable: true, description: 'Date de suppression douce (null : produit en ligne)'),
+])]
+#[OA\Schema(schema: 'ProductVariant', required: ['slug', 'label', 'price_minor', 'sale_unit'], properties: [
+    new OA\Property(property: 'slug', type: 'string'),
+    new OA\Property(property: 'label', type: 'string'),
+    new OA\Property(property: 'price_minor', type: 'integer'),
+    new OA\Property(property: 'sale_unit', type: 'string'),
 ])]
 #[OA\Schema(schema: 'ProductImage', required: ['id', 'url', 'position', 'is_cover'], properties: [
     new OA\Property(property: 'id', type: 'integer'),
@@ -64,6 +73,11 @@ class ProductResource extends JsonResource
             'name' => $this->resource->name,
             'slug' => $this->resource->slug,
             'description' => $this->resource->description,
+            'variant_group' => $this->resource->variant_group,
+            'variant_label' => $this->resource->variant_label,
+            'variants' => $this->when($this->resource->relationLoaded('variants'), fn () => $this->resource->variants->map(fn (Product $v) => [
+                'slug' => $v->slug, 'label' => $v->variant_label ?? $v->name, 'price_minor' => $v->price_minor, 'sale_unit' => $v->sale_unit->value,
+            ])->values()->all()),
             'sale_unit' => $this->resource->sale_unit->value,
             'is_weight_variable' => $this->resource->is_weight_variable,
             'price_minor' => $this->resource->price_minor,

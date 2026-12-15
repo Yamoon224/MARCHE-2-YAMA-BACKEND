@@ -58,7 +58,34 @@ class ProductController
     )]
     public function show(string $slug): ProductResource
     {
-        return new ProductResource(Product::with('images')->where('slug', $slug)->where('is_active', true)->where('price_minor', '>', 0)->firstOrFail());
+        return new ProductResource(Product::with(['images', 'variants'])->where('slug', $slug)->where('is_active', true)->where('price_minor', '>', 0)->firstOrFail());
+    }
+
+    #[OA\Get(
+        path: '/api/v1/products/{slug}/related',
+        summary: 'Produits associés (même rayon), pour « Souvent achetés ensemble »',
+        tags: ['Catalogue'],
+        parameters: [new OA\Parameter(name: 'slug', in: 'path', required: true, schema: new OA\Schema(type: 'string'))],
+        responses: [new OA\Response(response: 200, description: 'Quelques produits associés', content: new OA\JsonContent(ref: '#/components/schemas/ProductPage')), new OA\Response(response: 404, description: 'Introuvable')],
+    )]
+    public function related(string $slug): AnonymousResourceCollection
+    {
+        $product = Product::where('slug', $slug)->where('is_active', true)->where('price_minor', '>', 0)->firstOrFail();
+
+        $related = Product::query()
+            ->with('images')
+            ->where('is_active', true)
+            ->where('price_minor', '>', 0)
+            ->whereKeyNot($product->id)
+            // Les autres formats du même article ne sont pas des produits associés : ils se choisissent sur la fiche.
+            ->when($product->variant_group, fn ($q, $group) => $q->where(fn ($w) => $w->whereNull('variant_group')->orWhere('variant_group', '!=', $group)))
+            ->where('category_id', $product->category_id)
+            ->orderByDesc('is_featured')
+            ->orderBy('name')
+            ->limit(4)
+            ->get();
+
+        return ProductResource::collection($related);
     }
 
     #[OA\Post(

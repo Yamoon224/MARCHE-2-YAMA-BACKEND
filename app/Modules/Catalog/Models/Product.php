@@ -21,7 +21,7 @@ class Product extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'category_id', 'sku', 'barcode', 'name', 'slug', 'description', 'image_url', 'sale_unit',
+        'category_id', 'sku', 'barcode', 'name', 'slug', 'variant_group', 'variant_label', 'description', 'image_url', 'sale_unit',
         'is_weight_variable', 'price_minor', 'compare_at_price_minor', 'vat_rate_bp', 'perishable', 'track_stock', 'is_featured', 'is_active',
     ];
 
@@ -55,6 +55,20 @@ class Product extends Model
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * Formats vendables du même article (cette fiche comprise), du moins cher au plus cher.
+     *
+     * @return HasMany<Product, $this>
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(self::class, 'variant_group', 'variant_group')
+            ->where('is_active', true)
+            ->where('price_minor', '>', 0)
+            ->orderBy('price_minor')
+            ->orderBy('id');
     }
 
     /** Image de couverture : celle marquée comme telle, sinon la première. */
