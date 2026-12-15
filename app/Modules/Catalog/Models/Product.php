@@ -25,6 +25,18 @@ class Product extends Model
         'is_weight_variable', 'price_minor', 'compare_at_price_minor', 'vat_rate_bp', 'perishable', 'track_stock', 'is_featured', 'is_active',
     ];
 
+    /** Pays par défaut d'un nouveau produit : la Côte d'Ivoire (modifiable ensuite produit par produit). */
+    public const DEFAULT_COUNTRY_SLUG = 'cote-d-ivoire';
+
+    protected static function booted(): void
+    {
+        static::creating(function (Product $product): void {
+            if ($product->country_id === null) {
+                $product->country_id = Country::query()->where('slug', self::DEFAULT_COUNTRY_SLUG)->value('id');
+            }
+        });
+    }
+
     protected static function newFactory(): ProductFactory
     {
         return ProductFactory::new();

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Modules\Catalog\Models\Country;
+use App\Modules\Catalog\Models\Product;
 use Illuminate\Database\Seeder;
 
 /**
@@ -44,6 +45,13 @@ class CountrySeeder extends Seeder
                 'position' => $position,
                 'is_active' => true,
             ]);
+        }
+
+        // Par défaut, tout produit sans pays est rattaché à la Côte d'Ivoire (corbeille comprise). Les produits déjà
+        // rattachés à un autre pays ne sont jamais déplacés.
+        $default = Country::where('slug', Product::DEFAULT_COUNTRY_SLUG)->value('id');
+        if ($default !== null) {
+            Product::withTrashed()->whereNull('country_id')->update(['country_id' => $default]);
         }
     }
 }
