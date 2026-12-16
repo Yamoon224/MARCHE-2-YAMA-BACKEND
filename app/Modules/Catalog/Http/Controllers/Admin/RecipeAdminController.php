@@ -19,7 +19,7 @@ class RecipeAdminController
         responses: [new OA\Response(response: 200, description: 'Recettes', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/Recipe'))]))])]
     public function index(): AnonymousResourceCollection
     {
-        return RecipeResource::collection(Recipe::query()->with('items.product')->orderBy('position')->get());
+        return RecipeResource::collection(Recipe::query()->with(['items.product.images', 'country'])->orderBy('position')->get());
     }
 
     #[OA\Post(path: '/api/v1/catalog/recipes', summary: 'Créer une recette', security: [['sanctum' => []]], tags: ['Catalogue (gestion)'],
@@ -67,7 +67,7 @@ class RecipeAdminController
             $recipe->items()->createMany($items);
         }
 
-        return $recipe->load('items.product');
+        return $recipe->load(['items.product.images', 'country']);
     }
 
     /** @return array<string, mixed> */
@@ -76,13 +76,26 @@ class RecipeAdminController
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('recipes', 'slug')->ignore($recipe?->id)],
+            'country_id' => ['nullable', 'integer', 'exists:countries,id'],
             'icon' => ['nullable', 'string', 'max:16'],
+            'summary' => ['nullable', 'string', 'max:1000'],
+            'difficulty' => ['sometimes', Rule::in(Recipe::DIFFICULTIES)],
+            'duration_minutes' => ['nullable', 'integer', 'min:1', 'max:20000'],
+            'servings' => ['sometimes', 'integer', 'min:1', 'max:50'],
+            'video_url' => ['nullable', 'url', 'max:500'],
+            'tip' => ['nullable', 'string', 'max:2000'],
+            'steps' => ['nullable', 'array', 'max:30'],
+            'steps.*.title' => ['required', 'string', 'max:160'],
+            'steps.*.text' => ['required', 'string', 'max:2000'],
+            'steps.*.minutes' => ['nullable', 'integer', 'min:0', 'max:20000'],
+            'is_popular' => ['boolean'],
             'image_url' => ['nullable', 'url', 'max:500'],
             'position' => ['integer', 'min:0'],
             'is_active' => ['boolean'],
             'items' => ['sometimes', 'array'],
             'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'items.*.is_optional' => ['sometimes', 'boolean'],
         ];
     }
 }

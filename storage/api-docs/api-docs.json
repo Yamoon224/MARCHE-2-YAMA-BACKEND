@@ -1908,6 +1908,45 @@
                 }
             }
         },
+        "/api/v1/recipes/{slug}": {
+            "get": {
+                "tags": [
+                    "Catalogue"
+                ],
+                "summary": "Fiche d'une recette active (ingrédients, étapes, conseil, vidéo)",
+                "operationId": "9437cc59e649aee876be6872b8a9fb08",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Recette",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Recipe"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Recette introuvable"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/{orderId}/claims": {
             "post": {
                 "tags": [
@@ -6927,6 +6966,47 @@
                     "is_active": {
                         "type": "boolean"
                     },
+                    "is_popular": {
+                        "type": "boolean"
+                    },
+                    "country_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "summary": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "difficulty": {
+                        "type": "string",
+                        "enum": [
+                            "facile",
+                            "moyen",
+                            "difficile"
+                        ]
+                    },
+                    "duration_minutes": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "servings": {
+                        "type": "integer"
+                    },
+                    "video_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "tip": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecipeStep"
+                        },
+                        "nullable": true
+                    },
                     "items": {
                         "description": "Ingrédients : remplace la liste existante si fournie",
                         "type": "array",
@@ -6942,6 +7022,9 @@
                                 "quantity": {
                                     "description": "Unité de base : pièces, grammes ou millilitres",
                                     "type": "integer"
+                                },
+                                "is_optional": {
+                                    "type": "boolean"
                                 }
                             },
                             "type": "object"
@@ -7581,6 +7664,36 @@
                     "quantity": {
                         "description": "Unité de base : pièces, grammes ou millilitres",
                         "type": "integer"
+                    },
+                    "product_slug": {
+                        "type": "string"
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_optional": {
+                        "description": "Ingrédient facultatif (décoché par défaut sur la fiche)",
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "RecipeStep": {
+                "required": [
+                    "title",
+                    "text"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "minutes": {
+                        "type": "integer",
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -7616,6 +7729,66 @@
                     },
                     "is_active": {
                         "type": "boolean"
+                    },
+                    "is_popular": {
+                        "description": "Recette mise en avant (populaire)",
+                        "type": "boolean"
+                    },
+                    "country_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "country": {
+                        "properties": {
+                            "slug": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "flag_url": {
+                                "type": "string",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    },
+                    "summary": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "difficulty": {
+                        "type": "string",
+                        "enum": [
+                            "facile",
+                            "moyen",
+                            "difficile"
+                        ]
+                    },
+                    "duration_minutes": {
+                        "description": "Préparation et cuisson",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "servings": {
+                        "description": "Nombre de personnes pour lequel les quantités sont données",
+                        "type": "integer"
+                    },
+                    "video_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "tip": {
+                        "description": "Conseil",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecipeStep"
+                        }
                     },
                     "total_minor": {
                         "description": "Prix indicatif de tous les ingrédients",

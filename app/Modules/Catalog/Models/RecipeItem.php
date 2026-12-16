@@ -11,7 +11,12 @@ class RecipeItem extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['recipe_id', 'product_id', 'quantity'];
+    protected $fillable = ['recipe_id', 'product_id', 'quantity', 'is_optional'];
+
+    protected function casts(): array
+    {
+        return ['is_optional' => 'boolean'];
+    }
 
     /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo

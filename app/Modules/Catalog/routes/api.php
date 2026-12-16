@@ -2,11 +2,11 @@
 
 use App\Modules\Catalog\Http\Controllers\Admin\BannerAdminController;
 use App\Modules\Catalog\Http\Controllers\Admin\CategoryAdminController;
+use App\Modules\Catalog\Http\Controllers\Admin\CountryAdminController;
 use App\Modules\Catalog\Http\Controllers\Admin\MediaController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductAdminController;
 use App\Modules\Catalog\Http\Controllers\Admin\RecipeAdminController;
 use App\Modules\Catalog\Http\Controllers\BannerController;
-use App\Modules\Catalog\Http\Controllers\Admin\CountryAdminController;
 use App\Modules\Catalog\Http\Controllers\CategoryController;
 use App\Modules\Catalog\Http\Controllers\CountryController;
 use App\Modules\Catalog\Http\Controllers\ProductController;
@@ -21,6 +21,7 @@ Route::get('categories', [CategoryController::class, 'index']);
 Route::get('banners', [BannerController::class, 'index']);
 Route::get('countries', [CountryController::class, 'index']);
 Route::get('recipes', [RecipeController::class, 'index']);
+Route::get('recipes/{slug}', [RecipeController::class, 'show']);
 
 // Gestion du contenu de la vitrine (rôles disposant de catalog.manage).
 Route::prefix('catalog')->middleware(['auth:sanctum', 'permission:catalog.manage'])->group(function () {
