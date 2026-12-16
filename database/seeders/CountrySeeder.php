@@ -33,18 +33,31 @@ class CountrySeeder extends Seeder
             ['guinee-bissau', 'Guinée-Bissau', 'gw', 'Bienvenue !', 'Les saveurs de la Guinée-Bissau', 'Caldo de mancarra, arroz de peixe : le goût de Bissau.'],
             ['gambie', 'Gambie', 'gm', 'Welcome !', 'Les saveurs de la Gambie', 'Domoda, benachin, poisson fumé : la cuisine de Banjul.'],
             ['cap-vert', 'Cap-Vert', 'cv', 'Bem-vindo !', 'Les saveurs du Cap-Vert', 'Cachupa, pastéis, grogue : les îles dans votre assiette.'],
+            ['congo', 'Congo', 'cg', 'Mbote !', 'Les saveurs du Congo', 'Saka-saka, poulet moambé, chikwangue : le goût de Brazzaville.'],
+            ['rdc', 'RDC', 'cd', 'Mbote !', 'Les saveurs de la RDC', 'Pondu, liboke, fufu : la cuisine de Kinshasa, livrée chez vous.'],
         ];
 
+        // Drapeaux fournis par la vitrine (store/public/flags) ; les autres pays utilisent un drapeau en ligne.
+        $flags = ['cote-d-ivoire', 'senegal', 'mali', 'congo', 'rdc'];
+
         foreach ($countries as $position => [$slug, $name, $iso, $eyebrow, $title, $subtitle]) {
-            Country::firstOrCreate(['slug' => $slug], [
+            $flag = in_array($slug, $flags, true) ? "/flags/{$slug}.webp" : "https://flagcdn.com/w160/{$iso}.png";
+
+            $country = Country::firstOrCreate(['slug' => $slug], [
                 'name' => $name,
-                'flag_url' => "https://flagcdn.com/w160/{$iso}.png",
+                'flag_url' => $flag,
                 'eyebrow' => $eyebrow,
                 'title' => $title,
                 'subtitle' => $subtitle,
                 'position' => $position,
                 'is_active' => true,
             ]);
+
+            // Un drapeau en ligne posé par une version précédente est remplacé par celui de la vitrine ; un drapeau
+            // choisi dans le backoffice n'est jamais écrasé.
+            if (in_array($slug, $flags, true) && ($country->flag_url === null || str_contains($country->flag_url, 'flagcdn.com') || str_starts_with($country->flag_url, '/flags/'))) {
+                $country->update(['flag_url' => $flag]);
+            }
         }
 
         // Par défaut, tout produit sans pays est rattaché à la Côte d'Ivoire (corbeille comprise). Les produits déjà
