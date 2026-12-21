@@ -54,7 +54,8 @@ class RecipeResource extends JsonResource
     {
         // Le public ne voit que les produits actifs ; l'administration voit (et conserve) tous les ingrédients.
         $admin = $request->is('api/v1/catalog/*');
-        $items = $this->resource->items->filter(fn (RecipeItem $i) => $admin || $i->product?->is_active)->values();
+        // Un produit supprimé (soft delete) laisse un ingrédient orphelin : on l'ignore partout.
+        $items = $this->resource->items->filter(fn (RecipeItem $i) => $i->product !== null && ($admin || $i->product->is_active))->values();
 
         return [
             'id' => $this->resource->id,
