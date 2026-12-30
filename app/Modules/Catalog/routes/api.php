@@ -11,6 +11,7 @@ use App\Modules\Catalog\Http\Controllers\CategoryController;
 use App\Modules\Catalog\Http\Controllers\CountryController;
 use App\Modules\Catalog\Http\Controllers\ProductController;
 use App\Modules\Catalog\Http\Controllers\RecipeController;
+use App\Modules\Catalog\Http\Controllers\StorefrontVersionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('products', [ProductController::class, 'index']);
@@ -18,6 +19,7 @@ Route::get('products/{slug}', [ProductController::class, 'show']);
 Route::get('products/{slug}/related', [ProductController::class, 'related']);
 Route::post('products', [ProductController::class, 'store'])->middleware(['auth:sanctum', 'permission:catalog.manage']);
 Route::get('categories', [CategoryController::class, 'index']);
+Route::get('storefront-version', StorefrontVersionController::class);
 Route::get('banners', [BannerController::class, 'index']);
 Route::get('countries', [CountryController::class, 'index']);
 Route::get('recipes', [RecipeController::class, 'index']);

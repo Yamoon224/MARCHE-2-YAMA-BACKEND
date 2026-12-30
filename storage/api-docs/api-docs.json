@@ -1947,6 +1947,35 @@
                 }
             }
         },
+        "/api/v1/storefront-version": {
+            "get": {
+                "tags": [
+                    "Catalogue"
+                ],
+                "summary": "Version du contenu de la vitrine : elle change à chaque modification du backoffice",
+                "operationId": "887981d9b4b3d7d7852bc59a19e61aac",
+                "responses": {
+                    "200": {
+                        "description": "Version",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "version"
+                                    ],
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/orders/{orderId}/claims": {
             "post": {
                 "tags": [
