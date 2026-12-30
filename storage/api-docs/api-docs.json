@@ -3462,6 +3462,198 @@
                 ]
             }
         },
+        "/api/v1/event-requests": {
+            "get": {
+                "tags": [
+                    "Demandes d'événement"
+                ],
+                "summary": "Demandes d'événement (personnel)",
+                "operationId": "4fac0c313b7c6e2091d61b39e80aede0",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "new",
+                                "called",
+                                "closed"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Demandes",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/EventRequest"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Demandes d'événement"
+                ],
+                "summary": "Demander à être rappelé pour le menu d'un événement",
+                "operationId": "0867c144327dc0697b6d6e29df6e984f",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "phone",
+                                    "event_type",
+                                    "event_date",
+                                    "guests"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    },
+                                    "event_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "tabaski",
+                                            "ramadan",
+                                            "bapteme",
+                                            "mariage",
+                                            "anniversaire",
+                                            "autre"
+                                        ]
+                                    },
+                                    "event_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "guests": {
+                                        "type": "integer"
+                                    },
+                                    "budget_eur": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "details": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "website": {
+                                        "description": "Champ piège, à laisser vide",
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Demande enregistrée"
+                    },
+                    "422": {
+                        "description": "Saisie invalide"
+                    },
+                    "429": {
+                        "description": "Trop de demandes"
+                    }
+                }
+            }
+        },
+        "/api/v1/event-requests/{eventRequest}": {
+            "patch": {
+                "tags": [
+                    "Demandes d'événement"
+                ],
+                "summary": "Changer le statut d'une demande",
+                "operationId": "eecb3b199c474fd2be1fdcb5a0f0055b",
+                "parameters": [
+                    {
+                        "name": "eventRequest",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "status"
+                                ],
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "new",
+                                            "called",
+                                            "closed"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Demande mise à jour",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/EventRequest"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/v1/fulfillment/pick-lists": {
             "get": {
                 "tags": [
@@ -8154,6 +8346,67 @@
                 },
                 "type": "object"
             },
+            "EventRequest": {
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "event_type",
+                    "event_date",
+                    "guests",
+                    "status",
+                    "created_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "event_type": {
+                        "type": "string",
+                        "enum": [
+                            "tabaski",
+                            "ramadan",
+                            "bapteme",
+                            "mariage",
+                            "anniversaire",
+                            "autre"
+                        ]
+                    },
+                    "event_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "guests": {
+                        "type": "integer"
+                    },
+                    "budget_eur": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "details": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "new",
+                            "called",
+                            "closed"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "PickLine": {
                 "required": [
                     "id",
@@ -9592,6 +9845,10 @@
         {
             "name": "Livraison",
             "description": "Livraison"
+        },
+        {
+            "name": "Demandes d'événement",
+            "description": "Demandes d'événement"
         },
         {
             "name": "Préparation",

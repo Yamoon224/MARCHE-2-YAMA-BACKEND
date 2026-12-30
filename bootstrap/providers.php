@@ -5,6 +5,7 @@ use App\Modules\Audit\Providers\AuditServiceProvider;
 use App\Modules\Catalog\Providers\CatalogServiceProvider;
 use App\Modules\Claims\Providers\ClaimsServiceProvider;
 use App\Modules\Delivery\Providers\DeliveryServiceProvider;
+use App\Modules\EventRequests\Providers\EventRequestsServiceProvider;
 use App\Modules\Fulfillment\Providers\FulfillmentServiceProvider;
 use App\Modules\Identity\Providers\IdentityServiceProvider;
 use App\Modules\Inventory\Providers\InventoryServiceProvider;
@@ -32,4 +33,5 @@ return [
     PromotionsServiceProvider::class,
     ReportingServiceProvider::class,
     AuditServiceProvider::class,
+    EventRequestsServiceProvider::class,
 ];
