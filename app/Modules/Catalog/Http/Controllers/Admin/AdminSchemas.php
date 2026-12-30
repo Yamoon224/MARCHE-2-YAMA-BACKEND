@@ -77,7 +77,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'barcode', type: 'string', nullable: true),
     new OA\Property(property: 'description', type: 'string', nullable: true),
     new OA\Property(property: 'category', type: 'string', nullable: true, description: 'Nom du rayon (créé s’il n’existe pas)'),
-    new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'l'], nullable: true),
+    new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'g', 'l'], nullable: true),
     new OA\Property(property: 'is_weight_variable', type: 'boolean', nullable: true),
     new OA\Property(property: 'price_minor', type: 'integer', nullable: true),
     new OA\Property(property: 'compare_at_price_minor', type: 'integer', nullable: true),

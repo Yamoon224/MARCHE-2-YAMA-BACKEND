@@ -41,7 +41,9 @@ final class SubstituteLineAction
         $substitute = $this->catalog->findOrderable([$substituteProductId])[$substituteProductId]
             ?? throw PickingNotAllowed::substituteUnavailable();
 
-        if ($substitute->saleUnit !== $line->sale_unit) {
+        // Kilo et gramme se substituent : mêmes quantités (grammes) et même prix de référence (au kilo).
+        $family = fn (string $unit): string => $unit === 'g' ? 'kg' : $unit;
+        if ($family($substitute->saleUnit) !== $family($line->sale_unit)) {
             throw PickingNotAllowed::substituteUnitMismatch();
         }
 

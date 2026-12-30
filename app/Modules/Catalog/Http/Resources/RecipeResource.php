@@ -13,7 +13,7 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'RecipeItem', required: ['product_id', 'name', 'sale_unit', 'unit_price_minor', 'quantity'], properties: [
     new OA\Property(property: 'product_id', type: 'integer'),
     new OA\Property(property: 'name', type: 'string'),
-    new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'l']),
+    new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'g', 'l']),
     new OA\Property(property: 'unit_price_minor', type: 'integer'),
     new OA\Property(property: 'quantity', type: 'integer', description: 'Unité de base : pièces, grammes ou millilitres'),
     new OA\Property(property: 'product_slug', type: 'string'),

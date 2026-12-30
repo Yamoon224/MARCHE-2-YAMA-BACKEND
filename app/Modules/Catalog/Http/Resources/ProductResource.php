@@ -22,7 +22,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'variant_group', type: 'string', nullable: true, description: 'Clé commune aux formats du même article'),
     new OA\Property(property: 'variant_label', type: 'string', nullable: true, description: 'Nom du format, ex. Gros 500g pour 2 personnes'),
     new OA\Property(property: 'variants', type: 'array', description: 'Formats disponibles (fiche produit uniquement), cette fiche comprise', items: new OA\Items(ref: '#/components/schemas/ProductVariant')),
-    new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'l']),
+    new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'g', 'l']),
     new OA\Property(property: 'is_weight_variable', type: 'boolean'),
     new OA\Property(property: 'price_minor', type: 'integer', description: 'Prix en centimes (EUR)'),
     new OA\Property(property: 'image_url', type: 'string', nullable: true, description: 'URL de la couverture (compatibilité : équivaut à cover)'),

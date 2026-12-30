@@ -13,7 +13,7 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'PickLine', required: ['id', 'name', 'sale_unit', 'ordered_quantity', 'status', 'max_quantity'], properties: [
     new OA\Property(property: 'id', type: 'integer'),
     new OA\Property(property: 'name', type: 'string'),
-    new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'l']),
+    new OA\Property(property: 'sale_unit', type: 'string', enum: ['piece', 'kg', 'g', 'l']),
     new OA\Property(property: 'ordered_quantity', type: 'integer', description: 'Pièces, grammes ou millilitres'),
     new OA\Property(property: 'max_quantity', type: 'integer', description: 'Plafond servable (commandé + marge de pesée)'),
     new OA\Property(property: 'substitution', type: 'string', enum: ['allow', 'refuse']),

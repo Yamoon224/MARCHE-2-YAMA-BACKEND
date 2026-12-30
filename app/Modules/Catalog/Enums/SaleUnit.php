@@ -12,5 +12,7 @@ enum SaleUnit: string
 {
     case Piece = 'piece';
     case Kilogram = 'kg';
+    /** Vendu au gramme : quantités en grammes, prix enregistré au kilo, affiché au gramme. */
+    case Gram = 'g';
     case Liter = 'l';
 }
